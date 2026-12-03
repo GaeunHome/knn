@@ -1,6 +1,8 @@
 import csv
 import math
 import random
+import statistics
+from pathlib import Path
 
 def load_data(file_path):
     """
@@ -226,27 +228,33 @@ def save_predictions(file_path, predictions):
             writer.writerow(['Yes' if prediction == 1 else 'No'])
 
 if __name__ == "__main__":
+    # 資料集放在專案根目錄的 data/；輸出檔寫到目前的工作目錄
+    data_dir = Path(__file__).resolve().parent.parent / 'data'
     # 設定訓練資料檔案路徑
-    file_feature_path = 'train.csv'
-    file_label_path = 'train_gt.csv'
+    file_feature_path = data_dir / 'train.csv'
+    file_label_path = data_dir / 'train_gt.csv'
     output_file_path = 'train_processed.csv'
-    # 設定測試資料檔案路徑
-    file_val_path = 'val.csv'
-    file_test_path = 'test.csv'
+    # 設定測試資料檔案路徑（test.csv 未附在 repo 中，有放進 data/ 才會預測）
+    file_val_path = data_dir / 'val.csv'
+    file_test_path = data_dir / 'test.csv'
+    has_test = file_test_path.exists()
     # 讀取資料
     feature_headers, feature_data_1 = load_data(file_feature_path) # 訓練資料
     label_headers, label_data = load_data(file_label_path)         # 訓練資料之結果
     val_headers, val_data_1 = load_data(file_val_path)
-    test_headers, test_data_1 = load_data(file_test_path) 
+    if has_test:
+        test_headers, test_data_1 = load_data(file_test_path)
     feature_data = handle_missing_values(feature_data_1)           # 訓練資料缺值處理
     val_data = handle_missing_values(val_data_1)                   # val.csv缺值處理
-    test_data = handle_missing_values(test_data_1)                 # test.csv缺值處理
+    if has_test:
+        test_data = handle_missing_values(test_data_1)             # test.csv缺值處理
     # 合併訓練資料
     merged_data = merge_data(feature_data, label_data)
     # 前處理訓練、測試用資料、test.csv
     processed_train_data = preprocess_data(merged_data)
     processed_val_data = preprocess_data(val_data, is_train=False)
-    processed_test_data = preprocess_data(test_data, is_train=False)
+    if has_test:
+        processed_test_data = preprocess_data(test_data, is_train=False)
     # # 檢查前處理後的資料
     # for row in processed_train_data[:5]:  # 只顯示前5筆資料
     #     print(row)
@@ -278,6 +286,9 @@ if __name__ == "__main__":
     save_predictions(output_file_path, predictions)
 
     # 3  -> 使test資料進行預測 #
-    predictions = knn(processed_train_data, processed_test_data, num_neighbors)
-    output_file_path = 'test_pred.csv'
-    save_predictions(output_file_path, predictions)
+    if has_test:
+        predictions = knn(processed_train_data, processed_test_data, num_neighbors)
+        output_file_path = 'test_pred.csv'
+        save_predictions(output_file_path, predictions)
+    else:
+        print('找不到 data/test.csv，略過 test 預測')

@@ -34,23 +34,28 @@
 
 ```
 knn/
-├── knn.py          # KNN 演算法主程式
-├── eval.py         # 評測準確率工具
-├── data/           # 資料集
-│   ├── train.csv   # 訓練集
-│   ├── train_gt.csv# 訓練集標籤
-│   ├── val.csv     # 測試集
-│   └── val_gt.csv  # 測試集標籤
+├── src/
+│   ├── knn.py           # KNN 演算法主程式
+│   └── eval.py          # 評測準確率工具
+├── data/                # 資料集
+│   ├── train.csv        # 訓練集
+│   ├── train_gt.csv     # 訓練集標籤
+│   ├── val.csv          # 驗證集
+│   └── val_gt.csv       # 驗證集標籤
 ├── .gitignore
 └── README.md
 ```
 
+> `test.csv`（課程評分用的測試集）未附在 repo 中；放進 `data/` 後執行會一併輸出 `test_pred.csv`。
+
 ## 執行方式
 
-```bash
-# 執行 KNN 預測
-python knn.py
+不需安裝其他套件（只使用 Python 標準函式庫）。
 
-# 評測準確率
-python eval.py val_gt.csv val_pred.csv
+```bash
+# 執行 KNN 預測（輸出 train_processed.csv、val_pred.csv 到目前目錄）
+python src/knn.py
+
+# 評測準確率（參數順序：標準答案、預測結果）
+python src/eval.py data/val_gt.csv val_pred.csv
 ```
