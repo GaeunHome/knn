@@ -163,7 +163,7 @@ def euclidean_distance(row1, row2, max_dist=float('inf')):
     計算兩個資料點之間的歐幾里得距離。在距離超過max_dist時提前終止。
     """
     distance = 0.0
-    for i in range(len(row1) - 1):  # 不包括標籤
+    for i in range(len(row2) - 1):  # 不包括標籤（row2 是有標籤的訓練資料，row1 可能沒有標籤）
         distance += (row1[i] - row2[i]) ** 2
         if distance > max_dist:     # 提前終止
             return float('inf')
